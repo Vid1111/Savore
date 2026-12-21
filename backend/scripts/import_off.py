@@ -50,6 +50,7 @@ def main() -> None:
         cats = {c.code: c for c in db.scalars(select(Category))}
         allergens = {a.name: a for a in db.scalars(select(Allergen))}
         existing = set(db.scalars(select(Product.barcode)))
+        same = {(b or "").lower() + "|" + n.lower() for b, n in db.execute(select(Product.brand, Product.name))}
         print(f"Database has {len(existing)} products. Importing up to {args.limit} more...")
 
         added = duplicates = rejected = 0
@@ -60,15 +61,17 @@ def main() -> None:
                 print("No more products from Open Food Facts.")
                 break
             for raw in raws:
-                payload = off.map_product(raw)
+                payload = off.map_product(raw, strict=True)
+                key = payload and (payload["brand"] or "").lower() + "|" + payload["name"].lower()
                 if payload is None:
-                    rejected += 1  # incomplete nutrition, or fails our data rules
-                elif payload["barcode"] in existing:
-                    duplicates += 1
+                    rejected += 1  # incomplete nutrition, not English, or fails our data rules
+                elif payload["barcode"] in existing or key in same:
+                    duplicates += 1  # same barcode, or same brand and name under another barcode
                 else:
                     db.add(product_from_payload(db, payload, verified=False, source="off",
                                                 known=known, cats=cats, allergens=allergens))
                     existing.add(payload["barcode"])
+                    same.add(key)
                     added += 1
                     if added >= args.limit:
                         break
