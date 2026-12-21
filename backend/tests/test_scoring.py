@@ -104,3 +104,23 @@ def test_s1_ten_percent_change_moves_score_at_most_three_points(name, code, fmt,
     assert broken <= KNOWN_S1_LIMITS, f"new S1 failures: {broken - KNOWN_S1_LIMITS}"
     known_here = {k for k in KNOWN_S1_LIMITS if k[0] == name}
     assert known_here <= broken, "a known limit is fixed now: remove it from KNOWN_S1_LIMITS"
+
+
+# ---- FSSAI 2022 amendments (Advertising & Claims Regulations) --------------
+def test_low_sugar_cut_off_is_6_g_for_solids():
+    """Amended Schedule I item 10: 'low sugar' = not more than 6 g per 100 g (solids)."""
+    from app.scoring import labels
+    n = {**CREAM_BISCUIT, "total_sugar_g": 6, "added_sugar_g": 6}
+    assert labels(n, "solid")["added_sugar"] == "Low"
+    assert labels({**n, "total_sugar_g": 6.1, "added_sugar_g": 6.1}, "solid")["added_sugar"] == "Moderate"
+
+
+def test_comparative_claim_needs_30_percent():
+    """Amended Reg. 5(4)(a): comparative claims need at least 30% difference."""
+    from app.claims import compare_rows
+    base = dict(energy_kcal=400, added_sugar_g=0, sat_fat_g=0, total_fat_g=0, protein_g=0, fibre_g=0)
+    a = {**base, "sodium_mg": 1000}
+    verdict = lambda b_sodium: next(r for r in compare_rows(a, {**base, "sodium_mg": b_sodium}, "A", "B", True)
+                                    if r["nutrient"] == "Sodium")["verdict"]
+    assert verdict(720) == "similar"  # 28% less: allowed under the old 25% rule, not under 30%
+    assert verdict(690) == "more"     # 31% less in B: A has more sodium

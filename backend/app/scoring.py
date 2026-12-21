@@ -10,7 +10,8 @@ BLEND_W = 0.5
 # ---- Overall half: control points (amount, points) per nutrient -------------
 # Between points the score changes in a straight line. After the last point it stays flat.
 SOLID = {
-    "added_sugar": [(0, 0), (5, -5), (12.5, -15), (25, -25)],  # g per 100 g
+    # Low point 6 g = FSSAI Schedule I "low sugar" for solids as amended in 2022 (was 5 g in 2018).
+    "added_sugar": [(0, 0), (6, -5), (12.5, -15), (25, -25)],  # g per 100 g
     "sat_fat": [(0, 0), (1.5, -4), (5.5, -12), (11, -20)],
     "sodium": [(0, 0), (120, -4), (500, -12), (1000, -20)],  # mg
     "protein": [(0, 0), (5, 5), (10, 10)],

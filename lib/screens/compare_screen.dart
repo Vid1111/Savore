@@ -205,7 +205,7 @@ class _ResultTable extends StatelessWidget {
       const Padding(
         padding: EdgeInsets.only(top: 8),
         child: Text(
-          'Green bold = the better value, shown only where the difference is at least 25% and meets '
+          'Green bold = the better value, shown only where the difference is at least 30% and meets '
           'FSSAI’s minimum amount, and both products are in the same category. Otherwise “similar”.',
           style: TextStyle(fontSize: 12, color: Colors.black54),
         ),
