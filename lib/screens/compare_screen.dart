@@ -143,7 +143,7 @@ class _ResultTable extends StatelessWidget {
   Widget build(BuildContext context) {
     TableRow row(String label, Widget x, Widget y, {bool header = false}) => TableRow(
           decoration:
-              header ? BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer) : null,
+              header ? BoxDecoration(color: mint) : null,
           children: [
             for (final w in [Text(label, style: const TextStyle(fontWeight: FontWeight.w600)), x, y])
               Padding(padding: const EdgeInsets.all(10), child: w),
