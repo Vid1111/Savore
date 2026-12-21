@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, selectinload
 from . import claims, off, scoring
 from .catalog import product_from_payload
 from .db import SessionLocal, engine, get_db
+from .ingredients import has_sweetener
 from .models import Base, Category, Ingredient, Product, ProductIngredient, Submission
 from .seed import seed_if_empty
 from .validation import check_nutrition
@@ -61,7 +62,8 @@ def score_for(p: Product) -> dict:
     params = [dict(factor=x.factor, kind=x.kind, t=x.t, c=x.c, h=x.h, weight=x.weight)
               for x in p.category.parameters if x.version == scoring.VERSION]
     links = p.ingredient_links
-    has_nss = any(l.ingredient and l.ingredient.is_nss for l in links)
+    # raw_text covers sweeteners that aren't in our reference list (or were stored before they were added)
+    has_nss = any(l.ingredient.is_nss if l.ingredient else has_sweetener(l.raw_text or "") for l in links)
     first_wg = bool(links and links[0].ingredient and links[0].ingredient.is_whole_grain)
     return scoring.compute_score(nutrition_dict(p.nutrition), p.format, params, has_nss, first_wg)
 

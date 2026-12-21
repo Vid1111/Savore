@@ -131,6 +131,14 @@ INGREDIENTS = {
                   "Stops mould and yeast growing in acidic drinks.", CODEX, "INS 211", "Preservative"),
     "ins102": ing("Tartrazine", "A synthetic yellow food colour.",
                   "Bright colour. Must carry a warning in some countries.", FSSAI, "INS 102", "Colour"),
+    "ins950": ing("Acesulfame potassium", "A non-sugar sweetener.", "Sweetness without sugar.",
+                  CODEX, "INS 950", "Sweetener", nss=True),
+    "ins951": ing("Aspartame", "A non-sugar sweetener. Not suitable for people with phenylketonuria.",
+                  "Sweetness without sugar.", CODEX, "INS 951", "Sweetener", nss=True),
+    "ins955": ing("Sucralose", "A non-sugar sweetener made from sugar.", "Sweetness without sugar.",
+                  CODEX, "INS 955", "Sweetener", nss=True),
+    "ins960": ing("Steviol glycosides", "A non-sugar sweetener taken from the stevia plant.",
+                  "Sweetness without sugar.", CODEX, "INS 960", "Sweetener", nss=True),
 }
 
 

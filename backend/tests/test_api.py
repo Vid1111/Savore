@@ -1,4 +1,5 @@
 """API tests: run against a fresh, seeded test database."""
+import pytest
 
 BISCUIT = {
     "barcode": "8909999999991", "name": "Test Cream Biscuit", "brand": "Test Co", "category_code": "C1",
@@ -100,3 +101,15 @@ def test_reviewer_flow_submit_approve_then_scan(client):
     assert p["name"] == "Test Cream Biscuit" and p["verified"] is True
     assert p["ingredients"][0]["id"] is not None and p["ingredients"][2]["ins_code"] == "INS 322"
     assert p["score_detail"]["category_confirmed"] is True
+
+
+def test_unlisted_sweetener_lowers_the_score(client):
+    def add(barcode, ingredients):
+        body = {**BISCUIT, "barcode": barcode, "ingredients_text": ingredients}
+        sid = client.post("/submissions", json=body).json()["id"]
+        client.post(f"/submissions/{sid}/verify", json={"action": "approve"}, headers=KEY)
+        return client.get(f"/products/by-barcode/{barcode}").json()["score_detail"]["category"]["score"]
+
+    plain = add("8909999999984", "Maida, Sugar")
+    sweetened = add("8909999999977", "Maida, Sugar, Sweeteners (INS 950, INS 955)")
+    assert sweetened == pytest.approx(plain - 10)  # C1 sweetener penalty
