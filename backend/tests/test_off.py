@@ -72,3 +72,12 @@ def test_search_puts_verified_products_first(client):
     first = client.get("/products/search").json()
     flags = [x["verified"] for x in first]
     assert flags == sorted(flags, reverse=True)  # all True first, then False
+
+
+def test_strict_import_needs_english_ingredients():
+    english = {**GOOD, "ingredients_text_en": "Puffed rice, palm oil, salt and spices"}
+    assert off.map_product(english, strict=True)["ingredients_text"].startswith("Puffed rice")
+    french = {**GOOD, "ingredients_text": "m\u00e9lange ap\u00e9ritif \u00e0 base de riz souffl\u00e9 et de cacahu\u00e8tes"}
+    assert off.map_product(french, strict=True) is None
+    assert off.map_product({**GOOD, "ingredients_text": ""}, strict=True) is None
+    assert off.map_product(french) is not None  # a live scan still finds it

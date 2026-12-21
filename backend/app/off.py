@@ -16,7 +16,7 @@ from .validation import check_nutrition
 
 BASE = "https://world.openfoodfacts.org"
 USER_AGENT = "SavoreStudentProject/1.0 (university course project)"
-FIELDS = ("code,product_name,brands,categories_tags,nutriments,ingredients_text,allergens_tags,"
+FIELDS = ("code,product_name,brands,categories_tags,nutriments,ingredients_text,ingredients_text_en,allergens_tags,"
           "ingredients_analysis_tags,serving_quantity")
 
 # Open Food Facts category tags -> Savoré category. The FIRST matching rule wins, so specific
@@ -74,8 +74,22 @@ def _num(nutriments: dict, key: str) -> float | None:
         return None
 
 
-def map_product(raw: dict) -> dict | None:
-    """OFF record -> our product payload, or None if it is incomplete or fails our data rules."""
+ENGLISH_WORDS = {"and", "oil", "salt", "sugar", "flour", "water", "spices", "wheat", "rice", "milk", "starch"}
+
+
+def looks_english(text: str) -> bool:
+    """Crude check that an ingredient list is readable English, not French, garbled or empty."""
+    if len(text) < 10:
+        return False
+    if sum(ord(c) > 127 for c in text) / len(text) > 0.01 or "&quot;" in text:
+        return False
+    return bool(ENGLISH_WORDS & set(re.findall(r"[a-z]+", text.lower())))
+
+
+def map_product(raw: dict, strict: bool = False) -> dict | None:
+    """OFF record -> our product payload, or None if it is incomplete or fails our data rules.
+    strict (bulk import only): also require a readable English ingredient list. A live barcode scan
+    stays lenient, so a product the user holds is still found."""
     code = str(raw.get("code", "")).strip()
     name = (raw.get("product_name") or "").strip()
     if not re.fullmatch(r"\d{6,14}", code) or not name:
@@ -115,6 +129,10 @@ def map_product(raw: dict) -> dict | None:
     if check_nutrition(nutrition):
         return None
 
+    ingredients = (raw.get("ingredients_text_en") or raw.get("ingredients_text") or "")[:2000]
+    if strict and not looks_english(ingredients):
+        return None
+
     tags = raw.get("ingredients_analysis_tags") or []
     veg = "non_veg" if "en:non-vegetarian" in tags else "veg" if "en:vegetarian" in tags else "not_declared"
     serving = _num({"s": raw.get("serving_quantity")}, "s")
@@ -123,7 +141,7 @@ def map_product(raw: dict) -> dict | None:
         "barcode": code, "name": name[:160], "brand": brand[:80] or None,
         "category_code": category_for(raw.get("categories_tags") or []),
         "veg_status": veg, "serve_size": serving if serving and serving > 0 else 100.0,
-        "ingredients_text": (raw.get("ingredients_text") or "")[:2000],
+        "ingredients_text": ingredients,
         "allergens": sorted({ALLERGEN_TAGS[t] for t in raw.get("allergens_tags") or [] if t in ALLERGEN_TAGS}),
         "nutrition": nutrition,
     }
