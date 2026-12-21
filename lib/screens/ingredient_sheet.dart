@@ -12,24 +12,23 @@ void showIngredientSheet(BuildContext context, IngredientRef ref) {
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 640),
     builder: (ctx) => SafeArea(
-      child: ConstrainedBox(
+      child: AnimatedSize(
+        duration: motionFast,
+        curve: easeOut,
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 240),
         child: AsyncView<IngredientInfo>(
+          loadingHeightFactor: 1,
           load: () => Api.ingredient(ref.id!),
           builder: (context, ing) {
             final t = Theme.of(context).textTheme;
-            Widget block(String title, String body, IconData icon) => Padding(
+            Widget block(String title, String body) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(icon, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, style: t.labelLarge),
-                        const SizedBox(height: 2),
-                        Text(body),
-                      ]),
-                    ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: t.labelLarge?.copyWith(color: muted)),
+                    const SizedBox(height: 2),
+                    Text(body, style: t.bodyLarge),
                   ]),
                 );
 
@@ -45,14 +44,15 @@ void showIngredientSheet(BuildContext context, IngredientRef ref) {
                     if (ing.functionalClass != null) Chip(label: Text(ing.functionalClass!)),
                   ]),
                   const SizedBox(height: 12),
-                  block('What it is', ing.whatItIs, Icons.info_outline),
-                  block('Why it’s used', ing.whyUsed, Icons.build_outlined),
-                  block('Source', ing.source, Icons.menu_book_outlined),
+                  block('What it is', ing.whatItIs),
+                  block('Why it’s used', ing.whyUsed),
+                  block('Source', ing.source),
                 ],
               ),
             );
           },
         ),
+      ),
       ),
     ),
   );

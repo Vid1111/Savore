@@ -78,7 +78,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                           padding: const EdgeInsets.all(16),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: columns,
-                            mainAxisExtent: 84,
+                            mainAxisExtent: 88,
                             crossAxisSpacing: 8,
                           ),
                           itemCount: results.length,

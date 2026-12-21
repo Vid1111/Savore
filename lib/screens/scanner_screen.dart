@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Camera barcode scanner. Pops with the scanned code.
@@ -18,6 +19,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final code = b.rawValue;
       if (code != null && code.isNotEmpty) {
         _done = true;
+        HapticFeedback.mediumImpact();
         Navigator.pop(context, code);
         return;
       }
